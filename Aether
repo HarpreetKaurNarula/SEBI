@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AetherReg - Lightweight AI, Heavyweight Compliance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/recharts@2.8.0/lib/index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5F0F40',
+                        warmOrange: '#FCAF58',
+                        burntOrange: '#E36414',
+                        crimsonRed: '#9A031E'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(95, 15, 64, 0.3);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .glass-card-light {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .gradient-button {
+            background: linear-gradient(135deg, #5F0F40 0%, #E36414 100%);
+        }
+        
+        .gradient-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .gradient-button:focus {
+            ring-color: #FCAF58;
+        }
+        
+        .typewriter {
+            overflow: hidden;
+            border-right: .15em solid #FCAF58;
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret .75s step-end infinite;
+        }
+        
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+        
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: #FCAF58; }
+        }
+        
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            pointer-events: none;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); }
+            25% { transform: translateY(-20px) translateX(10px); }
+            50% { transform: translateY(-40px) translateX(-10px); }
+            75% { transform: translateY(-20px) translateX(5px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 1000;
+            animation: confetti-fall 3s linear forwards;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        /* Dark mode support */
+        .dark .glass-card-light {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="h-full bg-gradient-to-br from-slate-50 to-blue-50 dark:from-gray-900 dark:to-gray-800 font-sans">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 bg-gradient-to-br from-primary via-burntOrange to-crimsonRed flex items-center justify-center z-50">
+        <div class="text-center">
+            <h1 class="text-6xl font-bold text-white mb-4">AetherReg</h1>
+            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-white mx-auto"></div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="glass-card-light shadow-2xl rounded-2xl p-8 w-full max-w-md fade-in">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold bg-gradient-to-r from-primary to-burntOrange bg-clip-text text-transparent mb-2">
+                    AetherReg
+                </h1>
+                <p class="text-gray-600 dark:text-gray-300">Sign in to your account</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Email / Username
+                    </label>
+                    <input 
+                        type="text" 
+                        id="loginEmail"
+                        class="w-full px-4 py-3 text-base rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                        placeholder="Enter your email or username"
+                    />
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                        Password
+                    </label>
+                    <input 
+                        type="password" 
+                        id="loginPassword"
+                        class="w-full px-4 py-3 text-base rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                        placeholder="Enter your password"
+                    />
+                </div>
+                
+                <button 
+                    type="submit"
+                    class="w-full gradient-button text-white py-3 rounded-xl font-semibold transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                >
+                    Sign In
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden min-h-screen">
+        <!-- Sidebar -->
+        <div id="sidebar" class="fixed left-0 top-0 h-full w-64 glass-card z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold bg-gradient-to-r from-primary to-burntOrange bg-clip-text text-transparent">
+                    AetherReg
+                </h1>
+            </div>
+            
+            <nav class="mt-8">
+                <a href="#" class="nav-item active flex items-center px-6 py-3 text-white hover:bg-white/10 transition-colors" data-page="dashboard">
+                    <span class="mr-3">📊</span> Dashboard
+                </a>
+                <a href="#" class="nav-item flex items-center px-6 py-3 text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-page="obligations">
+                    <span class="mr-3">📋</span> Obligations Explorer
+                </a>
+                <a href="#" class="nav-item flex items-center px-6 py-3 text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-page="analytics">
+                    <span class="mr-3">📈</span> Analytics
+                </a>
+                <a href="#" class="nav-item flex items-center px-6 py-3 text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-page="circulars">
+                    <span class="mr-3">📄</span> Circulars
+                </a>
+                <a href="#" class="nav-item flex items-center px-6 py-3 text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-page="feedback">
+                    <span class="mr-3">⭐</span> Feedback
+                </a>
+                <a href="#" class="nav-item flex items-center px-6 py-3 text-white/70 hover:bg-white/10 hover:text-white transition-colors" data-page="chat">
+                    <span class="mr-3">🤖</span> AI Assistant
+                </a>
+            </nav>
+            
+            <div class="absolute bottom-6 left-6 right-6">
+                <button id="logoutBtn" class="w-full text-left px-4 py-2 text-white/70 hover:text-white text-sm">
+                    🚪 Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile menu button -->
+        <button id="mobileMenuBtn" class="lg:hidden fixed top-4 left-4 z-50 glass-card-light p-2 rounded-xl">
+            <span class="block w-6 h-0.5 bg-gray-600 dark:bg-gray-300 mb-1"></span>
+            <span class="block w-6 h-0.5 bg-gray-600 dark:bg-gray-300 mb-1"></span>
+            <span class="block w-6 h-0.5 bg-gray-600 dark:bg-gray-300"></span>
+        </button>
+
+        <!-- Main Content -->
+        <main class="lg:ml-64 min-h-screen">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active p-6">
+                <!-- Bubble Background -->
+                <div id="bubbleContainer" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+                
+                <div class="relative z-10">
+                    <!-- Hero Section -->
+                    <div class="text-center mb-12 fade-in">
+                        <h1 class="text-6xl font-bold bg-gradient-to-r from-primary via-burntOrange to-crimsonRed bg-clip-text text-transparent mb-4">
+                            AetherReg
+                        </h1>
+                        <div class="typewriter text-xl text-gray-600 dark:text-gray-300 font-medium inline-block">
+                            lightweight ai, heavyweight compliance
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Total Obligations</p>
+                                    <p id="totalObligations" class="text-3xl font-bold text-gray-900 dark:text-white">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-gradient-to-r from-primary to-burntOrange rounded-xl flex items-center justify-center">
+                                    <span class="text-white text-xl">📋</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Upcoming Deadlines</p>
+                                    <p id="upcomingDeadlines" class="text-3xl font-bold text-gray-900 dark:text-white">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-gradient-to-r from-warmOrange to-burntOrange rounded-xl flex items-center justify-center">
+                                    <span class="text-white text-xl">⏰</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Penalty Exposure</p>
+                                    <p id="penaltyExposure" class="text-3xl font-bold text-gray-900 dark:text-white">₹0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-gradient-to-r from-burntOrange to-crimsonRed rounded-xl flex items-center justify-center">
+                                    <span class="text-white text-xl">⚠️</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">Compliance Areas</p>
+                                    <p id="complianceAreas" class="text-3xl font-bold text-gray-900 dark:text-white">0</p>
+                                </div>
+                                <div class="w-12 h-12 bg-gradient-to-r from-crimsonRed to-primary rounded-xl flex items-center justify-center">
+                                    <span class="text-white text-xl">🎯</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Section -->
+                    <div class="glass-card-light shadow-lg rounded-2xl p-8 mb-8">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Circular Upload & Processing</h2>
+                        
+                        <!-- File Upload -->
+                        <div id="uploadArea" class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-8 text-center cursor-pointer hover:border-warmOrange transition-colors">
+                            <input type="file" id="fileInput" class="hidden" accept=".pdf,.jpeg,.jpg,.png" multiple>
+                            <div class="mb-4">
+                                <span class="text-4xl">📁</span>
+                            </div>
+                            <p class="text-lg font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Drag & drop files here or click to browse
+                            </p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                Supports PDF, JPEG, JPG, PNG files
+                            </p>
+                        </div>
+
+                        <!-- Processing Stepper -->
+                        <div id="processingStepper" class="hidden mt-8">
+                            <div class="flex items-center justify-between">
+                                <div class="step flex items-center">
+                                    <div class="step-icon w-8 h-8 rounded-full bg-warmOrange text-white flex items-center justify-center text-sm font-medium">1</div>
+                                    <span class="ml-2 text-sm font-medium">Parse</span>
+                                </div>
+                                <div class="step flex items-center">
+                                    <div class="step-icon w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-medium">2</div>
+                                    <span class="ml-2 text-sm font-medium">OCR</span>
+                                </div>
+                                <div class="step flex items-center">
+                                    <div class="step-icon w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-medium">3</div>
+                                    <span class="ml-2 text-sm font-medium">Chunk</span>
+                                </div>
+                                <div class="step flex items-center">
+                                    <div class="step-icon w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-medium">4</div>
+                                    <span class="ml-2 text-sm font-medium">Embed</span>
+                                </div>
+                                <div class="step flex items-center">
+                                    <div class="step-icon w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-medium">5</div>
+                                    <span class="ml-2 text-sm font-medium">Extract</span>
+                                </div>
+                                <div class="step flex items-center">
+                                    <div class="step-icon w-8 h-8 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center text-sm font-medium">6</div>
+                                    <span class="ml-2 text-sm font-medium">Save</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Obligations Table -->
+                    <div class="glass-card-light shadow-lg rounded-2xl p-8">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Recent Obligations</h2>
+                        <div class="overflow-x-auto">
+                            <table id="obligationsTable" class="w-full">
+                                <thead>
+                                    <tr class="border-b border-gray-200 dark:border-gray-700">
+                                        <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Circular ID</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Issuer</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Deadline</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Status</th>
+                                        <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="obligationsTableBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center py-8 text-gray-500 dark:text-gray-400">
+                                            No obligations yet. Upload a circular to get started.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Obligations Explorer Page -->
+            <div id="obligationsPage" class="page hidden p-6">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Obligations Explorer</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Manage and track all compliance obligations</p>
+                </div>
+
+                <!-- Filters -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-6 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <select class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-base">
+                            <option>All Issuers</option>
+                            <option>SEBI</option>
+                            <option>RBI</option>
+                            <option>IRDAI</option>
+                        </select>
+                        <select class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-base">
+                            <option>All Areas</option>
+                            <option>Investor Protection</option>
+                            <option>Risk Management</option>
+                            <option>Disclosure</option>
+                        </select>
+                        <select class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-base">
+                            <option>All Status</option>
+                            <option>Pending</option>
+                            <option>In Progress</option>
+                            <option>Completed</option>
+                        </select>
+                        <input type="date" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-base">
+                    </div>
+                </div>
+
+                <!-- Obligations Table -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-8">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200 dark:border-gray-700">
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Obligation</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Issuer</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Deadline</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Status</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="explorerTableBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analyticsPage" class="page hidden p-6">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Analytics Dashboard</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Compliance insights and trends</p>
+                </div>
+
+                <!-- Date Range Picker -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-6 mb-8">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Date Range:</label>
+                        <input type="date" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-base">
+                        <span class="text-gray-500">to</span>
+                        <input type="date" class="px-4 py-2 rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm text-base">
+                        <button class="gradient-button text-white px-6 py-2 rounded-xl font-semibold transition-all duration-200 hover:scale-105">
+                            Apply
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Bar Chart -->
+                    <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Obligations by Compliance Area</h3>
+                        <div class="h-64">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Line Chart -->
+                    <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Obligations per Week</h3>
+                        <div class="h-64">
+                            <canvas id="lineChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Donut Chart -->
+                    <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Status Distribution</h3>
+                        <div class="h-64">
+                            <canvas id="donutChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Metrics -->
+                    <div class="glass-card-light shadow-lg rounded-2xl p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Key Metrics</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400">Compliance Rate</span>
+                                <span class="text-2xl font-bold text-green-500">87%</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400">Avg. Response Time</span>
+                                <span class="text-2xl font-bold text-blue-500">3.2 days</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-gray-600 dark:text-gray-400">Risk Score</span>
+                                <span class="text-2xl font-bold text-warmOrange">Medium</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Circulars Page -->
+            <div id="circularsPage" class="page hidden p-6">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Regulatory Circulars</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Access latest circulars from regulatory bodies</p>
+                </div>
+
+                <!-- External Links -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-6 mb-8">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Official Circular Sources</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <a href="https://www.sebi.gov.in/legal/circulars.html" target="_blank" class="flex items-center p-4 bg-gradient-to-r from-primary to-burntOrange rounded-xl text-white hover:scale-105 transition-transform">
+                            <span class="text-2xl mr-3">🏛️</span>
+                            <div>
+                                <div class="font-semibold">SEBI</div>
+                                <div class="text-sm opacity-90">Securities & Exchange Board</div>
+                            </div>
+                        </a>
+                        <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx" target="_blank" class="flex items-center p-4 bg-gradient-to-r from-warmOrange to-burntOrange rounded-xl text-white hover:scale-105 transition-transform">
+                            <span class="text-2xl mr-3">🏦</span>
+                            <div>
+                                <div class="font-semibold">RBI</div>
+                                <div class="text-sm opacity-90">Reserve Bank of India</div>
+                            </div>
+                        </a>
+                        <a href="https://www.irdai.gov.in/admincms/cms/Circulars.aspx" target="_blank" class="flex items-center p-4 bg-gradient-to-r from-burntOrange to-crimsonRed rounded-xl text-white hover:scale-105 transition-transform">
+                            <span class="text-2xl mr-3">🛡️</span>
+                            <div>
+                                <div class="font-semibold">IRDAI</div>
+                                <div class="text-sm opacity-90">Insurance Regulatory Authority</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Recent Circulars -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-8">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Recent Circulars (2025)</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-gray-200 dark:border-gray-700">
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Circular ID</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Issuer</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Title</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Date</th>
+                                    <th class="text-left py-3 px-4 font-semibold text-gray-700 dark:text-gray-300">Deadline</th>
+                                </tr>
+                            </thead>
+                            <tbody id="circularsTableBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Page -->
+            <div id="feedbackPage" class="page hidden p-6">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">⭐ Feedback Center</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Help us improve AetherReg with your valuable feedback</p>
+                </div>
+
+                <!-- Feedback Form -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-8 mb-8">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Submit Feedback</h2>
+                    <form id="feedbackForm" class="space-y-6">
+                        <!-- Rating -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Overall Rating
+                            </label>
+                            <div class="flex space-x-2" id="starRating">
+                                <span class="star cursor-pointer text-3xl text-gray-300 hover:text-yellow-400" data-rating="1">⭐</span>
+                                <span class="star cursor-pointer text-3xl text-gray-300 hover:text-yellow-400" data-rating="2">⭐</span>
+                                <span class="star cursor-pointer text-3xl text-gray-300 hover:text-yellow-400" data-rating="3">⭐</span>
+                                <span class="star cursor-pointer text-3xl text-gray-300 hover:text-yellow-400" data-rating="4">⭐</span>
+                                <span class="star cursor-pointer text-3xl text-gray-300 hover:text-yellow-400" data-rating="5">⭐</span>
+                            </div>
+                        </div>
+
+                        <!-- Quick Tags -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Quick Tags (Optional)
+                            </label>
+                            <div class="flex flex-wrap gap-2" id="quickTags">
+                                <button type="button" class="tag-btn px-3 py-1 rounded-full text-sm border border-gray-300 dark:border-gray-600 hover:bg-warmOrange hover:text-white hover:border-warmOrange transition-colors" data-tag="UI">UI</button>
+                                <button type="button" class="tag-btn px-3 py-1 rounded-full text-sm border border-gray-300 dark:border-gray-600 hover:bg-warmOrange hover:text-white hover:border-warmOrange transition-colors" data-tag="Speed">Speed</button>
+                                <button type="button" class="tag-btn px-3 py-1 rounded-full text-sm border border-gray-300 dark:border-gray-600 hover:bg-warmOrange hover:text-white hover:border-warmOrange transition-colors" data-tag="Accuracy">Accuracy</button>
+                                <button type="button" class="tag-btn px-3 py-1 rounded-full text-sm border border-gray-300 dark:border-gray-600 hover:bg-warmOrange hover:text-white hover:border-warmOrange transition-colors" data-tag="Features">Features</button>
+                            </div>
+                        </div>
+
+                        <!-- Free Text -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                Detailed Feedback
+                            </label>
+                            <textarea 
+                                id="feedbackText"
+                                rows="4" 
+                                class="w-full px-4 py-3 text-base rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                                placeholder="Tell us about your experience..."
+                            ></textarea>
+                        </div>
+
+                        <!-- Contact Toggle -->
+                        <div class="flex items-center">
+                            <input type="checkbox" id="contactToggle" class="rounded">
+                            <label for="contactToggle" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
+                                It's okay to contact me about this feedback
+                            </label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button 
+                            type="submit"
+                            class="gradient-button text-white px-8 py-3 rounded-xl font-semibold transition-all duration-200 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                        >
+                            Submit Feedback
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Feedback List -->
+                <div class="glass-card-light shadow-lg rounded-2xl p-8">
+                    <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Recent Feedback</h2>
+                    <div id="feedbackList" class="space-y-4">
+                        <p class="text-gray-500 dark:text-gray-400 text-center py-8">No feedback submitted yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Page -->
+            <div id="chatPage" class="page hidden p-6">
+                <div class="mb-8">
+                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">🤖 AI Assistant</h1>
+                    <p class="text-gray-600 dark:text-gray-400">Ask questions about your compliance obligations</p>
+                </div>
+
+                <div class="glass-card-light shadow-lg rounded-2xl p-8 h-96">
+                    <div id="chatMessages" class="h-64 overflow-y-auto mb-4 space-y-4">
+                        <div class="bg-gradient-to-r from-primary to-burntOrange text-white p-3 rounded-xl max-w-xs">
+                            Hello! I'm your AI compliance assistant. Ask me about deadlines, penalties, or specific circulars.
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input 
+                            type="text" 
+                            id="chatInput"
+                            placeholder="Ask about compliance obligations..."
+                            class="flex-1 px-4 py-3 text-base rounded-xl border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                        />
+                        <button id="sendChatBtn" class="gradient-button text-white px-6 py-3 rounded-xl font-semibold transition-all duration-200 hover:scale-105">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Chat Widget -->
+        <div class="chat-widget">
+            <button id="chatToggle" class="w-14 h-14 gradient-button rounded-full shadow-lg flex items-center justify-center text-white text-xl hover:scale-110 transition-transform">
+                🤖
+            </button>
+            
+            <div id="chatWidget" class="hidden absolute bottom-16 right-0 w-80 h-96 glass-card-light rounded-2xl shadow-2xl">
+                <div class="p-4 border-b border-white/10">
+                    <h3 class="font-semibold text-gray-900 dark:text-white">AI Assistant</h3>
+                </div>
+                <div id="widgetMessages" class="p-4 h-64 overflow-y-auto space-y-3">
+                    <div class="bg-gradient-to-r from-primary to-burntOrange text-white p-2 rounded-lg text-sm">
+                        Hi! Ask me about compliance deadlines, penalties, or specific circulars.
+                    </div>
+                </div>
+                <div class="p-4 border-t border-white/10">
+                    <div class="flex gap-2">
+                        <input 
+                            type="text" 
+                            id="widgetChatInput"
+                            placeholder="Ask a question..."
+                            class="flex-1 px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm focus:outline-none focus:ring-1 focus:ring-warmOrange"
+                        />
+                        <button id="sendWidgetChatBtn" class="gradient-button text-white px-3 py-2 rounded-lg text-sm hover:scale-105 transition-transform">
+                            Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Feedback Modal -->
+    <div id="feedbackModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="glass-card-light rounded-2xl p-8 max-w-md w-full mx-4">
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Obligation Completed!</h3>
+            <p class="text-gray-600 dark:text-gray-400 mb-6">How was your experience with this compliance process?</p>
+            
+            <form id="modalFeedbackForm" class="space-y-4">
+                <div class="flex justify-center space-x-2" id="modalStarRating">
+                    <span class="modal-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400" data-rating="1">⭐</span>
+                    <span class="modal-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400" data-rating="2">⭐</span>
+                    <span class="modal-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400" data-rating="3">⭐</span>
+                    <span class="modal-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400" data-rating="4">⭐</span>
+                    <span class="modal-star cursor-pointer text-2xl text-gray-300 hover:text-yellow-400" data-rating="5">⭐</span>
+                </div>
+                
+                <textarea 
+                    id="modalFeedbackText"
+                    rows="3" 
+                    class="w-full px-3 py-2 text-base rounded-lg border border-gray-300 dark:border-gray-600 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-warmOrange"
+                    placeholder="Tell us about your experience..."
+                ></textarea>
+                
+                <div class="flex justify-end space-x-3">
+                    <button type="button" id="skipFeedback" class="px-4 py-2 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                        Skip
+                    </button>
+                    <button type="submit" class="gradient-button text-white px-6 py-2 rounded-lg font-semibold transition-all duration-200 hover:scale-105">
+                        Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global state
+        let currentUser = null;
+        let obligations = [];
+        let feedbacks = [];
+        let currentPage = 'dashboard';
+        let selectedRating = 0;
+        let selectedModalRating = 0;
+        let selectedTags = [];
+
+        // Mock data
+        const mockObligations = [
+            {
+                id: 1,
+                obligation_text: "Update Investor Redressal System",
+                issuer: "SEBI",
+                circular_id: "SEBI/2024-25/77",
+                effective_date: "2024-07-15",
+                frequency: "Monthly",
+                action_required: "System Update",
+                compliance_area: "Investor Protection",
+                deadline: "2024-08-01",
+                penalty: "₹1,00,000",
+                reference_clause: "Section 4.2",
+                source_pdf: "sebi_circular_77.pdf",
+                page_numbers: "3-4",
+                status: "Pending",
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 2,
+                obligation_text: "Submit Risk Assessment Report",
+                issuer: "SEBI",
+                circular_id: "SEBI/2025-26/12",
+                effective_date: "2025-01-10",
+                frequency: "Quarterly",
+                action_required: "Report Submission",
+                compliance_area: "Risk Management",
+                deadline: "2025-02-15",
+                penalty: "₹2,50,000",
+                reference_clause: "Clause 7.1",
+                source_pdf: "sebi_circular_12.pdf",
+                page_numbers: "8-10",
+                status: "In Progress",
+                created_at: new Date().toISOString()
+            }
+        ];
+
+        const mockCirculars = [
+            {
+                circular_id: "SEBI/2025-26/15",
+                issuer: "SEBI",
+                title: "Enhanced Due Diligence Requirements for Investment Advisors",
+                date: "2025-01-15",
+                deadline: "2025-03-01"
+            },
+            {
+                circular_id: "RBI/2025-26/8",
+                issuer: "RBI",
+                title: "Updated Guidelines on Digital Payment Security",
+                date: "2025-01-12",
+                deadline: "2025-02-28"
+            },
+            {
+                circular_id: "IRDAI/2025-26/5",
+                issuer: "IRDAI",
+                title: "Revised Solvency Requirements for Insurance Companies",
+                date: "2025-01-10",
+                deadline: "2025-04-01"
+            }
+        ];
+
+        const mockKnowledgeBase = [
+            {
+                circular_id: "SEBI/2024-25/77",
+                issuer: "SEBI",
+                issue_date: "2024-07-15",
+                deadline: "2024-08-01",
+                penalty: "₹1,00,000",
+                departments: ["Investor Protection"],
+                obligations: ["Update Investor Redressal System (Monthly)"]
+            },
+            {
+                circular_id: "SEBI/2025-26/12",
+                issuer: "SEBI",
+                issue_date: "2025-01-10",
+                deadline: "2025-02-15",
+                penalty: "₹2,50,000",
+                departments: ["Risk Management"],
+                obligations: ["Submit Risk Assessment Report (Quarterly)"]
+            }
+        ];
+
+        // Dark mode detection
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loadingScreen').style.display = 'none';
+                document.getElementById('loginPage').classList.remove('hidden');
+            }, 2000);
+
+            initializeEventListeners();
+            createBubbles();
+            loadMockData();
+            setupCharts();
+        });
+
+        // Event listeners
+        function initializeEventListeners() {
+            // Login form
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', handleNavigation);
+            });
+            
+            // Mobile menu
+            document.getElementById('mobileMenuBtn').addEventListener('click', toggleMobileMenu);
+            
+            // File upload
+            document.getElementById('uploadArea').addEventListener('click', () => {
+                document.getElementById('fileInput').click();
+            });
+            document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+            
+            // Drag and drop
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('border-warmOrange');
+            });
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('border-warmOrange');
+            });
+            uploadArea.addEventListener('drop', handleFileDrop);
+            
+            // Chat
+            document.getElementById('sendChatBtn').addEventListener('click', sendChatMessage);
+            document.getElementById('chatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+            
+            // Chat widget
+            document.getElementById('chatToggle').addEventListener('click', toggleChatWidget);
+            document.getElementById('sendWidgetChatBtn').addEventListener('click', sendWidgetChatMessage);
+            document.getElementById('widgetChatInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendWidgetChatMessage();
+            });
+            
+            // Feedback form
+            document.getElementById('feedbackForm').addEventListener('submit', handleFeedbackSubmit);
+            document.getElementById('modalFeedbackForm').addEventListener('submit', handleModalFeedbackSubmit);
+            document.getElementById('skipFeedback').addEventListener('click', closeFeedbackModal);
+            
+            // Star ratings
+            setupStarRating();
+            
+            // Quick tags
+            setupQuickTags();
+            
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+        }
+
+        // Authentication
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUser = { email, loggedInAt: new Date() };
+                showToast('Login successful!', 'success');
+                
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                
+                navigateToPage('dashboard');
+            }
+        }
+
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            showToast('Logged out successfully', 'info');
+        }
+
+        // Navigation
+        function handleNavigation(e) {
+            e.preventDefault();
+            const page = e.currentTarget.dataset.page;
+            navigateToPage(page);
+        }
+
+        function navigateToPage(page) {
+            // Update active nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active', 'text-white');
+                item.classList.add('text-white/70');
+            });
+            document.querySelector(`[data-page="${page}"]`).classList.add('active', 'text-white');
+            document.querySelector(`[data-page="${page}"]`).classList.remove('text-white/70');
+            
+            // Show page
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`${page}Page`).classList.remove('hidden');
+            
+            currentPage = page;
+            
+            // Page-specific initialization
+            if (page === 'obligations') {
+                populateObligationsExplorer();
+            } else if (page === 'circulars') {
+                populateCircularsTable();
+            } else if (page === 'feedback') {
+                populateFeedbackList();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('-translate-x-full');
+        }
+
+        // File upload and processing
+        function handleFileUpload(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                processFiles(files);
+            }
+        }
+
+        function handleFileDrop(e) {
+            e.preventDefault();
+            const uploadArea = document.getElementById('uploadArea');
+            uploadArea.classList.remove('border-warmOrange');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                processFiles(files);
+            }
+        }
+
+        function processFiles(files) {
+            showProcessingStepper();
+            
+            Array.from(files).forEach((file, index) => {
+                setTimeout(() => {
+                    processFile(file);
+                }, index * 1000);
+            });
+        }
+
+        function processFile(file) {
+            const steps = [
+                'Parse', 'OCR', 'Chunk', 'Embed', 'Extract', 'Save'
+            ];
+            
+            let currentStep = 0;
+            
+            const interval = setInterval(() => {
+                updateStepperStep(currentStep + 1, 'active');
+                currentStep++;
+                
+                if (currentStep >= steps.length) {
+                    clearInterval(interval);
+                    
+                    // Extract mock obligations
+                    const newObligation = {
+                        id: obligations.length + 1,
+                        obligation_text: `Process ${file.name} obligations`,
+                        issuer: "SEBI",
+                        circular_id: `SEBI/2025-26/${Math.floor(Math.random() * 100)}`,
+                        effective_date: new Date().toISOString().split('T')[0],
+                        frequency: "Monthly",
+                        action_required: "Review and Update",
+                        compliance_area: "Document Processing",
+                        deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                        penalty: `₹${Math.floor(Math.random() * 500000 + 50000).toLocaleString()}`,
+                        reference_clause: "Auto-extracted",
+                        source_pdf: file.name,
+                        page_numbers: "1-5",
+                        status: "Pending",
+                        created_at: new Date().toISOString()
+                    };
+                    
+                    obligations.push(newObligation);
+                    updateObligationsTable();
+                    updateDashboardMetrics();
+                    
+                    hideProcessingStepper();
+                    showToast(`Successfully processed ${file.name}`, 'success');
+                }
+            }, 800);
+        }
+
+        function showProcessingStepper() {
+            document.getElementById('processingStepper').classList.remove('hidden');
+            // Reset all steps
+            for (let i = 1; i <= 6; i++) {
+                updateStepperStep(i, 'inactive');
+            }
+        }
+
+        function hideProcessingStepper() {
+            setTimeout(() => {
+                document.getElementById('processingStepper').classList.add('hidden');
+            }, 2000);
+        }
+
+        function updateStepperStep(stepNumber, status) {
+            const stepIcon = document.querySelectorAll('.step-icon')[stepNumber - 1];
+            
+            stepIcon.classList.remove('bg-gray-300', 'text-gray-600', 'bg-warmOrange', 'text-white', 'bg-green-500');
+            
+            if (status === 'active') {
+                stepIcon.classList.add('bg-warmOrange', 'text-white');
+            } else if (status === 'completed') {
+                stepIcon.classList.add('bg-green-500', 'text-white');
+            } else {
+                stepIcon.classList.add('bg-gray-300', 'text-gray-600');
+            }
+        }
+
+        // Obligations management
+        function updateObligationsTable() {
+            const tbody = document.getElementById('obligationsTableBody');
+            
+            if (obligations.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-gray-500 dark:text-gray-400">
+                            No obligations yet. Upload a circular to get started.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = obligations.map(ob => `
+                <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                    <td class="py-3 px-4">${ob.circular_id}</td>
+                    <td class="py-3 px-4">${ob.issuer}</td>
+                    <td class="py-3 px-4">${ob.deadline}</td>
+                    <td class="py-3 px-4">
+                        <select class="status-select px-2 py-1 rounded text-sm bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600" data-id="${ob.id}" onchange="updateObligationStatus(${ob.id}, this.value)">
+                            <option value="Pending" ${ob.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="In Progress" ${ob.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="Completed" ${ob.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                        </select>
+                    </td>
+                    <td class="py-3 px-4">
+                        <button onclick="viewObligation(${ob.id})" class="text-warmOrange hover:text-burntOrange font-medium">
+                            View
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateObligationStatus(id, newStatus) {
+            const obligation = obligations.find(ob => ob.id === id);
+            if (obligation) {
+                const oldStatus = obligation.status;
+                obligation.status = newStatus;
+                
+                if (oldStatus !== 'Completed' && newStatus === 'Completed') {
+                    showFeedbackModal();
+                }
+                
+                updateDashboardMetrics();
+                updateObligationsTable();
+                populateObligationsExplorer();
+            }
+        }
+
+        function viewObligation(id) {
+            const obligation = obligations.find(ob => ob.id === id);
+            if (obligation) {
+                showToast(`Viewing ${obligation.circular_id}`, 'info');
+                // In a real app, this would open a detailed view
+            }
+        }
+
+        function populateObligationsExplorer() {
+            const tbody = document.getElementById('explorerTableBody');
+            
+            tbody.innerHTML = obligations.map(ob => `
+                <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50 cursor-pointer" onclick="viewObligation(${ob.id})">
+                    <td class="py-3 px-4">
+                        <div class="font-medium text-gray-900 dark:text-white">${ob.obligation_text}</div>
+                        <div class="text-sm text-gray-500 dark:text-gray-400">${ob.circular_id}</div>
+                    </td>
+                    <td class="py-3 px-4">${ob.issuer}</td>
+                    <td class="py-3 px-4">
+                        <span class="${isDeadlinePast(ob.deadline) ? 'text-red-500' : 'text-gray-700 dark:text-gray-300'}">${ob.deadline}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-1 rounded-full text-xs ${getStatusColor(ob.status)}">${ob.status}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="flex space-x-2">
+                            <button onclick="event.stopPropagation(); copyObligation(${ob.id})" class="text-gray-400 hover:text-gray-600" title="Copy">📋</button>
+                            <button onclick="event.stopPropagation(); exportObligation(${ob.id})" class="text-gray-400 hover:text-gray-600" title="Export">📤</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateCircularsTable() {
+            const tbody = document.getElementById('circularsTableBody');
+            
+            tbody.innerHTML = mockCirculars.map(circular => `
+                <tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                    <td class="py-3 px-4 font-medium">${circular.circular_id}</td>
+                    <td class="py-3 px-4">${circular.issuer}</td>
+                    <td class="py-3 px-4">${circular.title}</td>
+                    <td class="py-3 px-4">${circular.date}</td>
+                    <td class="py-3 px-4">
+                        <span class="${isDeadlinePast(circular.deadline) ? 'text-red-500 font-semibold' : 'text-gray-700 dark:text-gray-300'}">${circular.deadline}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Utility functions
+        function isDeadlinePast(deadline) {
+            return new Date(deadline) < new Date();
+        }
+
+        function getStatusColor(status) {
+            switch (status) {
+                case 'Pending': return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300';
+                case 'In Progress': return 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300';
+                case 'Completed': return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
+                default: return 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300';
+            }
+        }
+
+        function copyObligation(id) {
+            const obligation = obligations.find(ob => ob.id === id);
+            if (obligation) {
+                navigator.clipboard.writeText(JSON.stringify(obligation, null, 2));
+                showToast('Obligation copied to clipboard', 'success');
+            }
+        }
+
+        function exportObligation(id) {
+            const obligation = obligations.find(ob => ob.id === id);
+            if (obligation) {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(obligation, null, 2));
+                const downloadAnchorNode = document.createElement('a');
+                downloadAnchorNode.setAttribute("href", dataStr);
+                downloadAnchorNode.setAttribute("download", `obligation_${id}.json`);
+                document.body.appendChild(downloadAnchorNode);
+                downloadAnchorNode.click();
+                downloadAnchorNode.remove();
+                showToast('Obligation exported', 'success');
+            }
+        }
+
+        // Dashboard metrics
+        function updateDashboardMetrics() {
+            const total = obligations.length;
+            const upcoming = obligations.filter(ob => new Date(ob.deadline) > new Date() && ob.status !== 'Completed').length;
+            const penaltyTotal = obligations.reduce((sum, ob) => {
+                const amount = parseInt(ob.penalty.replace(/[₹,]/g, ''));
+                return sum + amount;
+            }, 0);
+            const areas = new Set(obligations.map(ob => ob.compliance_area)).size;
+            
+            animateCounter('totalObligations', total);
+            animateCounter('upcomingDeadlines', upcoming);
+            animateCounter('complianceAreas', areas);
+            
+            document.getElementById('penaltyExposure').textContent = `₹${penaltyTotal.toLocaleString()}`;
+        }
+
+        function animateCounter(elementId, target) {
+            const element = document.getElementById(elementId);
+            const current = parseInt(element.textContent);
+            const increment = target > current ? 1 : -1;
+            
+            if (current !== target) {
+                element.textContent = current + increment;
+                setTimeout(() => animateCounter(elementId, target), 100);
+            }
+        }
+
+        // Bubble animation
+        function createBubbles() {
+            const container = document.getElementById('bubbleContainer');
+            const colors = ['#5F0F40', '#FCAF58', '#E36414', '#9A031E'];
+            
+            for (let i = 0; i < 60; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                bubble.style.width = `${Math.random() * 40 + 10}px`;
+                bubble.style.height = bubble.style.width;
+                bubble.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.top = `${Math.random() * 100}%`;
+                bubble.style.animationDelay = `${Math.random() * 6}s`;
+                bubble.style.animationDuration = `${Math.random() * 4 + 4}s`;
+                
+                container.appendChild(bubble);
+            }
+        }
+
+        // Chat functionality
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addChatMessage(message, 'user');
+            input.value = '';
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                addChatMessage(response, 'ai');
+            }, 1000);
+        }
+
+        function sendWidgetChatMessage() {
+            const input = document.getElementById('widgetChatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            addWidgetChatMessage(message, 'user');
+            input.value = '';
+            
+            // Simulate AI response
+            setTimeout(() => {
+                const response = generateAIResponse(message);
+                addWidgetChatMessage(response, 'ai');
+            }, 1000);
+        }
+
+        function addChatMessage(message, sender) {
+            const container = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageDiv.className = 'bg-warmOrange text-white p-3 rounded-xl max-w-xs ml-auto';
+            } else {
+                messageDiv.className = 'bg-gradient-to-r from-primary to-burntOrange text-white p-3 rounded-xl max-w-xs';
+            }
+            
+            messageDiv.textContent = message;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addWidgetChatMessage(message, sender) {
+            const container = document.getElementById('widgetMessages');
+            const messageDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageDiv.className = 'bg-warmOrange text-white p-2 rounded-lg text-sm ml-auto max-w-xs';
+            } else {
+                messageDiv.className = 'bg-gradient-to-r from-primary to-burntOrange text-white p-2 rounded-lg text-sm max-w-xs';
+            }
+            
+            messageDiv.textContent = message;
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function generateAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Search knowledge base
+            for (const item of mockKnowledgeBase) {
+                if (lowerMessage.includes(item.circular_id.toLowerCase()) || 
+                    lowerMessage.includes('deadline') ||
+                    lowerMessage.includes('penalty')) {
+                    
+                    if (lowerMessage.includes('deadline')) {
+                        return `The deadline for ${item.circular_id} is ${item.deadline}. {${item.circular_id}}`;
+                    } else if (lowerMessage.includes('penalty')) {
+                        return `The penalty for ${item.circular_id} is ${item.penalty}. {${item.circular_id}}`;
+                    } else {
+                        return `${item.circular_id} was issued by ${item.issuer} on ${item.issue_date}. The obligations include: ${item.obligations.join(', ')}. Deadline: ${item.deadline}. {${item.circular_id}}`;
+                    }
+                }
+            }
+            
+            return "I can help you with information about compliance deadlines, penalties, and specific circulars. Try asking about a specific circular ID or deadline.";
+        }
+
+        function toggleChatWidget() {
+            const widget = document.getElementById('chatWidget');
+            widget.classList.toggle('hidden');
+        }
+
+        // Feedback functionality
+        function setupStarRating() {
+            // Main feedback form stars
+            document.querySelectorAll('#starRating .star').forEach(star => {
+                star.addEventListener('click', function() {
+                    selectedRating = parseInt(this.dataset.rating);
+                    updateStars('#starRating', selectedRating);
+                });
+            });
+            
+            // Modal feedback form stars
+            document.querySelectorAll('#modalStarRating .modal-star').forEach(star => {
+                star.addEventListener('click', function() {
+                    selectedModalRating = parseInt(this.dataset.rating);
+                    updateStars('#modalStarRating', selectedModalRating);
+                });
+            });
+        }
+
+        function updateStars(containerId, rating) {
+            const container = document.querySelector(containerId);
+            const stars = container.querySelectorAll('.star, .modal-star');
+            
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.remove('text-gray-300');
+                    star.classList.add('text-yellow-400');
+                } else {
+                    star.classList.remove('text-yellow-400');
+                    star.classList.add('text-gray-300');
+                }
+            });
+        }
+
+        function setupQuickTags() {
+            document.querySelectorAll('.tag-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tag = this.dataset.tag;
+                    
+                    if (selectedTags.includes(tag)) {
+                        selectedTags = selectedTags.filter(t => t !== tag);
+                        this.classList.remove('bg-warmOrange', 'text-white', 'border-warmOrange');
+                        this.classList.add('border-gray-300', 'dark:border-gray-600');
+                    } else {
+                        selectedTags.push(tag);
+                        this.classList.add('bg-warmOrange', 'text-white', 'border-warmOrange');
+                        this.classList.remove('border-gray-300', 'dark:border-gray-600');
+                    }
+                });
+            });
+        }
+
+        function handleFeedbackSubmit(e) {
+            e.preventDefault();
+            
+            const feedback = {
+                id: feedbacks.length + 1,
+                rating: selectedRating,
+                tags: [...selectedTags],
+                text: document.getElementById('feedbackText').value,
+                contact: document.getElementById('contactToggle').checked,
+                timestamp: new Date().toISOString(),
+                user: currentUser.email
+            };
+            
+            submitFeedback(feedback);
+        }
+
+        function handleModalFeedbackSubmit(e) {
+            e.preventDefault();
+            
+            const feedback = {
+                id: feedbacks.length + 1,
+                rating: selectedModalRating,
+                tags: [],
+                text: document.getElementById('modalFeedbackText').value,
+                contact: false,
+                timestamp: new Date().toISOString(),
+                user: currentUser.email
+            };
+            
+            submitFeedback(feedback);
+            closeFeedbackModal();
+        }
+
+        function submitFeedback(feedback) {
+            feedbacks.push(feedback);
+            
+            // Reset forms
+            selectedRating = 0;
+            selectedModalRating = 0;
+            selectedTags = [];
+            updateStars('#starRating', 0);
+            updateStars('#modalStarRating', 0);
+            document.getElementById('feedbackText').value = '';
+            document.getElementById('modalFeedbackText').value = '';
+            document.getElementById('contactToggle').checked = false;
+            
+            // Reset tag buttons
+            document.querySelectorAll('.tag-btn').forEach(btn => {
+                btn.classList.remove('bg-warmOrange', 'text-white', 'border-warmOrange');
+                btn.classList.add('border-gray-300', 'dark:border-gray-600');
+            });
+            
+            showToast('Feedback submitted successfully!', 'success');
+            createConfetti();
+            populateFeedbackList();
+        }
+
+        function populateFeedbackList() {
+            const container = document.getElementById('feedbackList');
+            
+            if (feedbacks.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 dark:text-gray-400 text-center py-8">No feedback submitted yet.</p>';
+                return;
+            }
+            
+            container.innerHTML = feedbacks.map(feedback => `
+                <div class="bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm rounded-xl p-4 border border-white/10">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center space-x-2">
+                            <div class="flex">
+                                ${Array.from({length: 5}, (_, i) => `
+                                    <span class="${i < feedback.rating ? 'text-yellow-400' : 'text-gray-300'}">⭐</span>
+                                `).join('')}
+                            </div>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">${feedback.rating}/5</span>
+                        </div>
+                        <span class="text-xs text-gray-400">${new Date(feedback.timestamp).toLocaleDateString()}</span>
+                    </div>
+                    ${feedback.tags.length > 0 ? `
+                        <div class="flex flex-wrap gap-1 mb-2">
+                            ${feedback.tags.map(tag => `
+                                <span class="px-2 py-1 bg-warmOrange/20 text-warmOrange rounded-full text-xs">${tag}</span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                    ${feedback.text ? `<p class="text-gray-700 dark:text-gray-300 text-sm">${feedback.text}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function showFeedbackModal() {
+            document.getElementById('feedbackModal').classList.remove('hidden');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedbackModal').classList.add('hidden');
+        }
+
+        // Toast notifications
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            toast.className = `${colors[type]} text-white px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-x-full`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            
+            // Animate in
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 10);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+                setTimeout(() => {
+                    container.removeChild(toast);
+                }, 300);
+            }, 3000);
+        }
+
+        // Confetti effect
+        function createConfetti() {
+            const colors = ['#5F0F40', '#FCAF58', '#E36414', '#9A031E'];
+            
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 3 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => {
+                    document.body.removeChild(confetti);
+                }, 3000);
+            }
+        }
+
+        // Charts setup
+        function setupCharts() {
+            // Bar Chart - Obligations by Compliance Area
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Investor Protection', 'Risk Management', 'Disclosure', 'Governance', 'Reporting'],
+                    datasets: [{
+                        label: 'Obligations',
+                        data: [12, 8, 15, 6, 10],
+                        backgroundColor: '#5F0F40',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Line Chart - Obligations per Week
+            const lineCtx = document.getElementById('lineChart').getContext('2d');
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                    datasets: [{
+                        label: 'New Obligations',
+                        data: [3, 7, 4, 8, 5],
+                        borderColor: '#E36414',
+                        backgroundColor: 'rgba(227, 100, 20, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Donut Chart - Status Distribution
+            const donutCtx = document.getElementById('donutChart').getContext('2d');
+            new Chart(donutCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending', 'In Progress', 'Completed'],
+                    datasets: [{
+                        data: [35, 25, 40],
+                        backgroundColor: ['#FCAF58', '#E36414', '#5F0F40'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load mock data
+        function loadMockData() {
+            obligations.push(...mockObligations);
+            updateObligationsTable();
+            updateDashboardMetrics();
+        }
+    </script>
+</body>
+</html>
